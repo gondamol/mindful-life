@@ -1,26 +1,37 @@
-import NextAuth from "next-auth";
-import { AuthOptions } from "next-auth";
+import NextAuth, { type AuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import EmailProvider from "next-auth/providers/email";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+/**
+ * Lazy Supabase service-role client. We do not construct it at module scope so
+ * that the route can be built and rendered even when env vars are missing —
+ * NextAuth itself remains usable as a JWT-only sign-in path in that case.
+ */
+let cachedSupabase: SupabaseClient | null = null;
+function getSupabase(): SupabaseClient | null {
+  if (cachedSupabase) return cachedSupabase;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  cachedSupabase = createClient(url, key);
+  return cachedSupabase;
+}
+
+const googleId = process.env.GOOGLE_CLIENT_ID;
+const googleSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 export const authOptions: AuthOptions = {
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-    }),
-    ...(process.env.EMAIL_SERVER_HOST && process.env.EMAIL_SERVER_PORT
+    ...(googleId && googleSecret
+      ? [GoogleProvider({ clientId: googleId, clientSecret: googleSecret })]
+      : []),
+    ...(process.env.EMAIL_SERVER_HOST && process.env.EMAIL_SERVER_PORT && process.env.EMAIL_FROM
       ? [
           EmailProvider({
             server: {
               host: process.env.EMAIL_SERVER_HOST,
-              port: parseInt(process.env.EMAIL_SERVER_PORT),
+              port: parseInt(process.env.EMAIL_SERVER_PORT, 10),
               auth: {
                 user: process.env.EMAIL_SERVER_USER,
                 pass: process.env.EMAIL_SERVER_PASSWORD,
@@ -32,10 +43,11 @@ export const authOptions: AuthOptions = {
       : []),
   ],
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user }) {
       if (!user.email) return false;
+      const supabase = getSupabase();
+      if (!supabase) return true; // Sign-in still works without DB persistence.
 
-      // Check if user exists in Supabase
       const { data: existingUser } = await supabase
         .from("users")
         .select("*")
@@ -43,29 +55,28 @@ export const authOptions: AuthOptions = {
         .single();
 
       if (!existingUser) {
-        // Create new user in Supabase
         await supabase.from("users").insert({
           email: user.email,
           name: user.name,
           subscription_status: "free",
         });
       }
-
       return true;
     },
-    async session({ session, token }) {
-      if (session.user) {
-        // Fetch user subscription status from Supabase
-        const { data: userData } = await supabase
-          .from("users")
-          .select("subscription_status, id")
-          .eq("email", session.user.email)
-          .single();
+    async session({ session }) {
+      if (!session.user?.email) return session;
+      const supabase = getSupabase();
+      if (!supabase) return session;
 
-        if (userData) {
-          session.user.id = userData.id;
-          session.user.subscriptionStatus = userData.subscription_status;
-        }
+      const { data: userData } = await supabase
+        .from("users")
+        .select("subscription_status, id")
+        .eq("email", session.user.email)
+        .single();
+
+      if (userData) {
+        session.user.id = userData.id;
+        session.user.subscriptionStatus = userData.subscription_status;
       }
       return session;
     },

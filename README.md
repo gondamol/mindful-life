@@ -1,382 +1,207 @@
-# 📱 Mindful Life - Digital Wellness PWA
+# Mindful Life · Ubuntu Wisdom Academy
 
-> A mobile-first Progressive Web App that helps people break free from digital addiction through gamification, ancient wisdom, and modern behavioral science.
+> An AI-powered digital wellness school. Calculate the time your phone is taking. Get a personalized 7-day plan. Chat with an AI coach. Take real courses. Build the habits.
 
-[![PWA Ready](https://img.shields.io/badge/PWA-Ready-brightgreen)](https://web.dev/pwa-checklist/)
-[![Mobile First](https://img.shields.io/badge/Mobile-First-blue)](https://developers.google.com/web/fundamentals/design-and-ux/principles)
-[![Offline Capable](https://img.shields.io/badge/Offline-Capable-orange)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+A **Next.js 15** PWA with TypeScript, Tailwind v4, and a pluggable AI provider layer (NVIDIA NIM, OpenAI-compatible, or a local mock). The whole app runs end-to-end with **zero API keys** thanks to the mock provider — you only add keys for the features you actually want to turn on.
 
-**Install on your phone and track your journey to digital freedom!**
+## What's inside
 
-## ✨ Features
+| Surface | Route | What it does |
+|---|---|---|
+| Landing | `/` | Problem framing, CTA into the calculator |
+| Assessment | `/assess` | Captures age + screen time |
+| Results | `/results` | Progressive-revelation visualization of lost time |
+| Action plan | `/action-plan` | AI-generated personalized 7-day plan |
+| Coach | `/coach` | AI wellness coach — chat with quick-start prompts |
+| Habits | `/habits` | Daily check-in, streak, last-7-days view |
+| Academy | `/academy/courses` | 3 free courses (Stoicism, Ubuntu, Deep Work) with quizzes |
+| Academy progress | `/academy/progress` | Per-course completion dashboard |
+| Pricing | `/pricing` | Free / Premium (waitlist) / Supporter |
+| Privacy / Terms / Safety | `/privacy` `/terms` `/safety` | Policy + crisis-safety resources |
 
-### 🎯 Core Experience
-- **Interactive Life Visualization** - Dot matrix showing your remaining life in months
-- **Screen Time Impact Calculator** - See exactly how much time you'll lose
-- **Progressive Revelation** - 16-step journey through your life breakdown
-- **Mobile-First Design** - Optimized for touch with 48px+ tap targets
-- **Offline Capable** - Works without internet connection
-- **Installable** - Add to home screen on any device
+| AI endpoint | Method | Purpose |
+|---|---|---|
+| `/api/ai/action-plan` | POST | Personalized 7-day plan as strict JSON |
+| `/api/ai/coach` | POST | Coaching chat with crisis-safety routing |
+| `/api/ai/lesson-helper` | POST | `mode: "summarize" \| "quiz" \| "reflect"` for any lesson |
+| `/api/ai/ebook-outline` | POST | Generate ebook outlines as JSON |
 
-### 🏆 Gamification System
-- **10 Achievements** - Unlock badges for progress milestones
-- **Streak Tracking** - Build daily check-in habits (up to 100+ days)
-- **Level System** - Gain XP and advance through 11 levels
-- **Progress Dashboard** - Visualize your journey with stats
-- **Motivational Messages** - Context-aware encouragement
-- **Local Storage** - All progress saved on your device
-
-### 📤 Social Sharing
-- **Native Share API** - One-tap sharing on mobile
-- **Multi-Platform Support** - Twitter, Facebook, WhatsApp, LinkedIn, Telegram
-- **Copy to Clipboard** - Easy link sharing
-- **Shareable Results** - Generate images for social media
-- **Referral Tracking** - Earn XP for helping friends
-
-### 📱 Progressive Web App
-- **Service Worker** - Comprehensive caching strategies
-- **App Manifest** - Proper metadata and shortcuts
-- **Install Prompts** - Smart suggestions to install
-- **Offline Support** - All features work without connection
-- **Fast Loading** - < 1 second startup time
-- **App Shortcuts** - Quick access to calculator
-
-### 🔔 Engagement (Ready)
-- **Push Notifications** - Daily reminders and achievements
-- **Customizable Schedule** - Set your preferred check-in times
-- **Motivational Quotes** - Daily wisdom delivery
-- **Streak Warnings** - Don't break your streak alerts
-
-### 🛠️ Tech Stack
-- **Framework**: Next.js 15 (App Router with Turbopack)
-- **Language**: TypeScript
-- **Styling**: TailwindCSS 4
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
-- **PWA**: next-pwa with Workbox
-- **Font**: Geist (Vercel)
-- **State**: Local Storage + Session Storage
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+ 
-- npm, yarn, or pnpm
-
-### Installation
+## Quick start
 
 ```bash
-# Install dependencies
 npm install
-
-# Run development server
 npm run dev
-
-# Build for production
-npm run build
-
-# Start production server
-npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the app.
+Open http://localhost:3000. The app works immediately with the **mock** AI provider — no keys needed.
 
-## 📁 Project Structure
+## Configure AI
 
-```
-mindful-life/
-├── app/
-│   ├── page.tsx                # Landing page with hero
-│   ├── assess/page.tsx         # Mobile-first calculator
-│   ├── results/page.tsx        # Dot matrix visualization
-│   ├── action-plan/page.tsx    # Strategies & email
-│   ├── academy/                # Philosophy courses
-│   ├── blog/                   # Content pages
-│   ├── api/                    # API routes
-│   ├── layout.tsx              # Root layout with PWA meta
-│   └── globals.css             # Global styles
-├── components/
-│   ├── DotMatrix.tsx           # Life visualization
-│   ├── AchievementBadge.tsx    # Achievement display
-│   ├── StreakDisplay.tsx       # Streak tracking
-│   ├── ShareButtons.tsx        # Social sharing
-│   ├── InstallPrompt.tsx       # PWA install prompts
-│   ├── ProgressDashboard.tsx   # Full progress view
-│   └── ProgressSummary.tsx     # Compact progress
-├── lib/
-│   ├── calculations.ts         # Life statistics
-│   ├── gamification.ts         # Achievements & XP
-│   ├── sharing.ts              # Social share utilities
-│   ├── notifications.ts        # Push notifications
-│   └── utils.ts                # Helper functions
-├── public/
-│   ├── manifest.json           # PWA manifest
-│   ├── icons/                  # App icons (72-512px)
-│   └── screenshots/            # App store screenshots
-├── scripts/
-│   └── generate-icons.sh       # Icon generation helper
-└── Documentation/
-    ├── ANDROID_BUILD.md        # Native Android guide
-    ├── PWA_GUIDE.md            # Installation instructions
-    └── TRANSFORMATION_SUMMARY.md # Feature overview
-```
+Copy `.env.example` to `.env.local` and set whichever provider you want:
 
-## 🎯 User Flow
-
-1. **Landing Page**: User enters age and daily screen time
-2. **Results Journey**: 16-step progression showing:
-   - Total months remaining in life
-   - Time spent on sleep, work, chores, etc.
-   - Free time calculation
-   - Screen time impact (shocking percentage)
-   - Comparison showing 50% reduction benefits
-3. **Action Plan**: User sees 4 proven strategies and can sign up for follow-up
-
-## 📊 Calculations
-
-### Life Expectancy
-- **Default**: 65 years (Kenya average)
-- Accounts for retirement at 70
-- Breaks down life into monthly units
-
-### Activities Calculated
-- Sleep: 8 hours/day
-- Work: 8 hours/day (until retirement)
-- Travel: 1 hour/day
-- Chores: 2 hours/day
-- Cooking/Eating: 2 hours/day
-- Hygiene: 1.5 hours/day
-- Free Time: Remaining time
-- Screen Time: User-provided daily usage
-
-## 🎨 Design Philosophy
-
-- **Dark Theme**: Reduces eye strain, creates focus
-- **Minimal UI**: No distractions from the message
-- **Progressive Disclosure**: One insight at a time
-- **Emotional Impact**: Visual representation makes numbers tangible
-- **Actionable**: Ends with clear, practical steps
-
-## 🚀 Quick Start
-
-### For Users (Install PWA)
-
-**Android:**
-```
-1. Visit the website in Chrome/Edge
-2. Tap menu (⋮) → "Add to Home screen"
-3. Tap "Install"
-4. Find app icon on your home screen
-```
-
-**iOS:**
-```
-1. Visit in Safari
-2. Tap Share (□↑) → "Add to Home Screen"
-3. Tap "Add"
-```
-
-**Desktop:**
-```
-1. Look for install icon (⊕) in address bar
-2. Click "Install"
-```
-
-See [PWA_GUIDE.md](PWA_GUIDE.md) for detailed instructions.
-
-### For Developers
+### NVIDIA NIM (recommended)
 
 ```bash
-# Clone repository
-git clone <repo-url>
-cd mindful-life
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-# Open http://localhost:3000
-
-# Build for production
-npm run build
-npm start
-
-# Generate app icons (requires ImageMagick)
-./scripts/generate-icons.sh
+AI_PROVIDER=nvidia
+NVIDIA_API_KEY=your_nvidia_key
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1     # default
+NVIDIA_MODEL=meta/llama-3.3-70b-instruct                 # default
 ```
 
-## 📱 Building for Android
+Get a key at [build.nvidia.com](https://build.nvidia.com). Self-hosted NIM endpoints work too — just point `NVIDIA_BASE_URL` at your deployment.
 
-See [ANDROID_BUILD.md](ANDROID_BUILD.md) for:
-- PWA installation (recommended)
-- Capacitor native app
-- Trusted Web Activity (TWA)
-- Google Play Store submission
+### Any OpenAI-compatible provider (OpenAI, Together, Groq, Fireworks, vLLM…)
 
-## 🎮 Gamification System
-
-### Achievements (10 total)
-- 👁️ **Wake Up Call** - First calculation
-- 🔥 **7-Day Warrior** - Week streak
-- 🌟 **Mindful Month** - 30-day streak
-- 📉 **Quarter Back** - 25% reduction
-- ✨ **Half Free** - 50% reduction
-- 📢 **Inspire Others** - Share results
-- 🤝 **Digital Monk** - Refer a friend
-- 🎓 **Wisdom Seeker** - Complete course
-- 🏛️ **Stoic Master** - Complete all courses
-- 🚀 **Pioneer** - First 1000 users
-
-### XP Rewards
-- First calculation: **50 XP**
-- Daily check-in: **10 XP**
-- Week streak bonus: **100 XP**
-- Month streak bonus: **500 XP**
-- Share results: **75 XP**
-- Refer friend: **150 XP**
-- Complete course: **200 XP**
-
-### Level Progression
-11 levels from 0 to 10, requiring increasing XP:
-- Level 1: 100 XP
-- Level 5: 2,000 XP
-- Level 10: 15,000 XP
-
-## 🔮 Roadmap
-
-### ✅ Completed (v2.0)
-- [x] PWA with offline support
-- [x] Mobile-first responsive design
-- [x] Gamification system
-- [x] Social sharing
-- [x] Streak tracking
-- [x] Achievement system
-- [x] Progress dashboard
-- [x] Install prompts
-
-### 🚧 In Progress
-- [ ] Generate app icons from SVG
-- [ ] Push notification backend
-- [ ] Web Push API integration
-- [ ] Analytics dashboard
-
-### 📋 Planned (v2.1)
-- [ ] Native Android app (Capacitor)
-- [ ] Background screen time tracking
-- [ ] Custom goal setting
-- [ ] Widget support
-- [ ] Apple Watch companion
-
-### 🔮 Future (v3.0)
-- [ ] Community features
-- [ ] Leaderboards
-- [ ] Challenges
-- [ ] Multi-language (Swahili, French)
-- [ ] Premium features
-
-## 🛠️ Development
-
-### Key Components
-
-**DotMatrix**: Renders life visualization
-```typescript
-<DotMatrix 
-  totalDots={804} 
-  coloredDots={[{count: 267, color: "bg-blue-500"}]}
-  animate={true}
-/>
-```
-
-**Calculations**: Core life statistics engine
-```typescript
-const stats = calculateLifeStats({
-  age: 23,
-  dailyScreenHours: 5,
-  dailyScreenMinutes: 30
-});
-```
-
-## 📝 Environment Variables
-
-Currently none required for core functionality.
-
-### Optional (Future)
 ```bash
-# Push Notifications
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_vapid_public_key
-VAPID_PRIVATE_KEY=your_vapid_private_key
-
-# Email (if implementing backend)
-EMAIL_API_KEY=your_resend_api_key
-
-# Analytics (optional)
-NEXT_PUBLIC_GA_ID=your_google_analytics_id
-
-# Database (for user accounts)
-DATABASE_URL=your_supabase_url
+AI_PROVIDER=openai-compatible
+OPENAI_COMPATIBLE_API_KEY=your_key
+OPENAI_COMPATIBLE_BASE_URL=https://api.together.xyz/v1
+OPENAI_COMPATIBLE_MODEL=meta-llama/Llama-3.3-70B-Instruct-Turbo
 ```
 
-## 🤝 Contributing
+### Mock (default — for local dev with no keys)
 
-This project is designed to help people live more intentionally. Contributions welcome!
+```bash
+AI_PROVIDER=mock
+```
 
-## 📄 License
+The mock returns deterministic, useful responses (real coaching-style replies, valid JSON action plans, valid quiz JSON). You can build the entire UI without ever hitting a real provider.
 
-MIT License - Feel free to use for good
+If `AI_PROVIDER` is set to a real provider but the keys are missing, the app **falls back to mock** automatically rather than crashing. This is intentional.
 
-## 📊 Performance
+## Configure other features (all optional)
 
-### Lighthouse Scores (Target)
-- ⚡ Performance: 90+
-- 📱 PWA: 100
-- ♿ Accessibility: 95+
-- ✅ Best Practices: 95+
-- 🔍 SEO: 100
+| Feature | Enable by setting | Behavior when unset |
+|---|---|---|
+| Sign-in | `NEXTAUTH_URL` + `NEXTAUTH_SECRET` (+ Google OAuth or email server) | App still works fully without sign-in; everything is local-storage backed |
+| Email subscriptions | `RESEND_API_KEY` (+ `RESEND_FROM_EMAIL`) | `/api/subscribe` accepts the address but doesn't send mail |
+| Database | `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (+ `SUPABASE_SERVICE_ROLE_KEY`) | Sign-in disabled; subscription persistence disabled |
+| Payments | (env vars reserved) | Pricing page shows waitlist UI only |
 
-### Loading Speed
-- First Contentful Paint: < 1.5s
-- Time to Interactive: < 2.5s
-- Service Worker: < 1s startup
+See `.env.example` for the full list.
 
-### Bundle Size
-- Initial load: ~500 KB
-- With assets cached: ~2 MB
-- Incremental updates: Only changed files
+## Architecture
 
-## 🔐 Privacy & Security
+### `lib/ai/`
 
-### Data Storage
-- ✅ **100% local** - All data stored on your device
-- ✅ **No tracking** - No analytics or third-party scripts
-- ✅ **No accounts** - Use instantly without signup
-- ✅ **Open source** - Audit the code yourself
+```
+lib/ai/
+  types.ts             # ChatMessage, ChatRequest, ChatResponse, AIProvider
+  provider.ts          # readAIConfig() + getAIProvider() — env-driven, cached
+  nvidia.ts            # NVIDIA NIM (OpenAI-compatible)
+  openaiCompatible.ts  # generic OpenAI-compatible client
+  mock.ts              # deterministic local mock
+  prompts.ts           # all system prompts + crisis-detection patterns
+  rateLimit.ts         # in-memory token-bucket per IP
+  validation.ts        # input validators (no Zod dep)
+```
 
-### What's Stored Locally
-- Age and screen time inputs
-- Progress and achievements
-- Streak information
-- Notification preferences
+To add a new provider: implement `AIProvider` and wire it in `getAIProvider()`. Everything downstream uses the abstract `chat({ messages, temperature, maxTokens, json })` contract.
 
-### What's NOT Collected
-- ❌ Personal information
-- ❌ Browsing history
-- ❌ Location data
-- ❌ Any identifiable data
+### Local-first state
 
-## 🙏 Credits & Inspiration
+By default, the app stores user data on the device:
 
-- **Original Tool**: Screen-Aware by Kees Brinkmans
-- **Motivation**: Dino Ambrosi's TEDx talk "The Battle for Your Time"
-- **Philosophy**: Marcus Aurelius, Seneca, Epictetus, Buddhist teachings
-- **Design**: Modern PWA best practices
-- **Community**: Digital wellness advocates worldwide
+| Concern | localStorage key |
+|---|---|
+| Last assessment inputs | `mindful_life_last_calc` |
+| Last AI plan | `mindful_life_last_plan` |
+| Habit check-ins | `mindful_life_habit_checkins` |
+| Course progress | `mindful_life_course_progress` |
+| Coach conversation | `mindful_life_coach_history` |
+| Gamification (XP, streak) | `mindful_life_progress` |
 
-## 📧 Contact
+Each storage layer is wrapped in a small `Store` interface (`lib/coachStorage.ts`, `lib/habits.ts`, `lib/courseProgress.ts`) so a future Supabase-backed implementation can swap in by changing one import.
 
-For questions or collaboration: +254 725 737 867
+### Safety
 
----
+- The coach and action-plan endpoints run a regex-based crisis filter (`CRISIS_PATTERNS` in `lib/ai/prompts.ts`). Matches short-circuit to `CRISIS_REPLY` and never reach the AI provider.
+- All AI system prompts include explicit "not medical advice" framing.
+- The user-facing `/safety` page lists Befrienders Kenya, Befrienders Worldwide, and IASP.
 
-**Built with ❤️ for digital wellness in Kenya and beyond**
+### PWA
+
+`next-pwa` wraps `next.config.ts` and writes the service worker into `public/`. Disabled in development (`process.env.NODE_ENV === "development"`). Cache rules: `NetworkFirst` for `/api/*` with 10-second timeout, `StaleWhileRevalidate` for static assets.
+
+## Scripts
+
+```bash
+npm run dev      # Next.js dev server with Turbopack (PWA disabled in dev)
+npm run build    # Production build with Turbopack — generates the service worker
+npm start        # Serve the production build
+npm run lint     # ESLint (next/core-web-vitals + next/typescript)
+```
+
+There is no test runner configured for the MVP.
+
+## Deploying to Vercel
+
+1. Push to GitHub.
+2. Import the repo in Vercel (it auto-detects Next.js).
+3. Set environment variables in **Project Settings → Environment Variables**:
+   - At minimum, leave it on `AI_PROVIDER=mock` to ship with no keys.
+   - Or set `AI_PROVIDER=nvidia` + `NVIDIA_API_KEY` for live coaching.
+4. Deploy.
+
+The repo's `vercel.json` already pins the framework, build/dev commands, and a single region (`iad1`). Adjust the region if your AI provider has a closer presence — NVIDIA NIM has global endpoints, so latency is rarely a deciding factor.
+
+### Notes for production
+
+- The in-memory rate limiter in `lib/ai/rateLimit.ts` resets per cold start. For real abuse protection, swap it for Upstash, Vercel KV, or the Vercel Runtime Cache.
+- The legacy `app/api/subscribe/route.ts` and `app/api/auth/[...nextauth]/route.ts` use a **service-role** Supabase client. Never ship that key to the client; it's read only inside server route handlers.
+- The new AI routes use `runtime = "nodejs"`, not Edge — Fluid Compute supports that natively on Vercel.
+
+## Repository structure (high level)
+
+```
+app/
+  page.tsx                                       # landing
+  assess/                                        # calculator input
+  results/                                       # progressive revelation
+  action-plan/                                   # AI-personalized plan + email
+  coach/                                         # AI coaching hub
+  habits/                                        # daily check-in
+  academy/
+    courses/                                     # course list
+    courses/[slug]/                              # course detail
+    courses/[slug]/lessons/[lessonSlug]/         # lesson runtime + quiz
+    progress/                                    # cross-course dashboard
+  pricing/                                       # tiers + premium waitlist
+  privacy/ terms/ safety/                        # policy + crisis resources
+  api/
+    ai/action-plan/                              # POST → personalized 7-day plan
+    ai/coach/                                    # POST → coach reply
+    ai/lesson-helper/                            # POST → summarize/quiz/reflect
+    ai/ebook-outline/                            # POST → ebook outline
+    subscribe/                                   # legacy: Resend + Supabase
+    send-email/                                  # legacy: raw Resend fetch
+    auth/[...nextauth]/                          # NextAuth handler
+lib/
+  ai/                                            # AI provider abstraction
+  courses.ts                                     # canonical course catalog (3 free courses)
+  courseProgress.ts                              # localStorage course progress
+  habits.ts                                      # localStorage habit check-ins + streak
+  coachStorage.ts                                # localStorage coach conversation
+  calculations.ts                                # life-stats math (existing)
+  gamification.ts                                # XP/streak/achievements (existing)
+  env.ts                                         # safe env getters
+components/
+  LessonContent.tsx                              # tiny markdown-ish renderer
+  …existing components (DotMatrix, ShareButtons, InstallPrompt, etc.)
+```
+
+## Contributing
+
+The MVP intentionally leaves several hooks unfilled:
+
+- DB-backed mirrors of the local-first stores (Supabase tables exist in `supabase/schema.sql`).
+- Streaming AI responses (current API is non-streaming JSON).
+- Stripe / M-Pesa wiring (env vars exist; no integration).
+- Community / accountability circles UI (schema is in place).
+- Logged-in sync of the `/coach` and `/habits` data.
+
+The priorities are documented in `IMPLEMENTATION_PLAN.md`.
+
+## License
+
+MIT.

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowRight, Brain, Heart, Clock, Users, BookOpen, Target, Menu, X, Sparkles, GraduationCap, Coffee, Mail, Phone, CheckCircle, Zap, TrendingUp, Award, Home as HomeIcon, Search, User } from "lucide-react";
+import { ArrowRight, Brain, Heart, Clock, Users, BookOpen, Target, Menu, X, GraduationCap, Coffee, Mail, Phone, Zap, TrendingUp, Award, Home as HomeIcon, Search, User } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { useState, useEffect, useRef } from "react";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -10,7 +10,6 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 export default function Home() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showPromo, setShowPromo] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
@@ -75,14 +74,6 @@ export default function Home() {
     },
   ];
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setMobileMenuOpen(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Navigation Bar */}
@@ -105,24 +96,25 @@ export default function Home() {
             </motion.div>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-6 lg:gap-8">
               <button
-                onClick={() => scrollToSection('about')}
-                className="text-gray-300 hover:text-white transition-colors"
+                onClick={() => router.push('/academy/courses')}
+                className="flex items-center gap-1 text-gray-300 hover:text-white transition-colors"
               >
-                About
+                <GraduationCap className="w-4 h-4" />
+                Courses
               </button>
               <button
-                onClick={() => scrollToSection('impact')}
+                onClick={() => router.push('/coach')}
                 className="text-gray-300 hover:text-white transition-colors"
               >
-                Impact
+                Coach
               </button>
               <button
-                onClick={() => scrollToSection('transformations')}
+                onClick={() => router.push('/habits')}
                 className="text-gray-300 hover:text-white transition-colors"
               >
-                Stories
+                Habits
               </button>
               <button
                 onClick={() => router.push('/blog')}
@@ -131,17 +123,10 @@ export default function Home() {
                 Blog
               </button>
               <button
-                onClick={() => router.push('/academy')}
-                className="flex items-center gap-1 text-gray-300 hover:text-white transition-colors"
-              >
-                <GraduationCap className="w-4 h-4" />
-                Academy
-              </button>
-              <button
-                onClick={() => scrollToSection('resources')}
+                onClick={() => router.push('/pricing')}
                 className="text-gray-300 hover:text-white transition-colors"
               >
-                Resources
+                Pricing
               </button>
               <button
                 onClick={() => router.push('/assess')}
@@ -171,22 +156,23 @@ export default function Home() {
           >
             <div className="px-4 py-4 space-y-3">
               <button
-                onClick={() => scrollToSection('about')}
-                className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors"
+                onClick={() => router.push('/academy/courses')}
+                className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors flex items-center gap-2"
               >
-                About
+                <GraduationCap className="w-4 h-4" />
+                Courses
               </button>
               <button
-                onClick={() => scrollToSection('impact')}
+                onClick={() => router.push('/coach')}
                 className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors"
               >
-                Impact
+                Coach
               </button>
               <button
-                onClick={() => scrollToSection('transformations')}
+                onClick={() => router.push('/habits')}
                 className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors"
               >
-                Stories
+                Habits
               </button>
               <button
                 onClick={() => router.push('/blog')}
@@ -195,17 +181,10 @@ export default function Home() {
                 Blog
               </button>
               <button
-                onClick={() => router.push('/academy')}
-                className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors flex items-center gap-2"
-              >
-                <GraduationCap className="w-4 h-4" />
-                Academy
-              </button>
-              <button
-                onClick={() => scrollToSection('resources')}
+                onClick={() => router.push('/pricing')}
                 className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors"
               >
-                Resources
+                Pricing
               </button>
               <button
                 onClick={() => router.push('/assess')}
@@ -217,67 +196,6 @@ export default function Home() {
           </motion.div>
         )}
       </nav>
-
-      {/* Floating Promo Card for Academy */}
-      {showPromo && (
-        <motion.div
-          initial={{ opacity: 0, y: 100 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 100 }}
-          className="fixed bottom-6 right-6 z-40 max-w-sm"
-        >
-          <div className="bg-gradient-to-br from-blue-900 to-purple-900 border-2 border-blue-500/50 rounded-2xl p-6 shadow-2xl">
-            <button
-              onClick={() => setShowPromo(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            
-            <div className="flex items-start gap-3 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg mb-1">Ubuntu Wisdom Academy</h3>
-                <p className="text-sm text-blue-200">Transform Your Life in 30 Days</p>
-              </div>
-            </div>
-            
-            <p className="text-sm text-gray-200 mb-4">
-              Master Stoicism, Ubuntu & Buddhist wisdom. Break digital addiction. Find your purpose. Join 500+ students.
-            </p>
-            
-            <div className="space-y-2 mb-4 text-sm">
-              <div className="flex items-center gap-2 text-blue-200">
-                <CheckCircle className="w-4 h-4" />
-                <span>6 self-paced courses</span>
-              </div>
-              <div className="flex items-center gap-2 text-blue-200">
-                <CheckCircle className="w-4 h-4" />
-                <span>Weekly live coaching</span>
-              </div>
-              <div className="flex items-center gap-2 text-blue-200">
-                <CheckCircle className="w-4 h-4" />
-                <span>Private community</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <div className="text-2xl font-bold">
-                $10<span className="text-sm text-gray-300">/mo</span>
-              </div>
-              <button
-                onClick={() => router.push('/academy')}
-                className="flex-1 px-4 py-3 bg-white text-blue-900 hover:bg-gray-100 rounded-lg font-bold flex items-center justify-center gap-2 transition-all"
-              >
-                Learn More
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      )}
 
       {/* Fixed Support Button */}
       <motion.div
@@ -484,18 +402,18 @@ export default function Home() {
                   whileTap={{ scale: 0.98 }}
                   className="w-full sm:w-auto px-8 sm:px-10 py-5 sm:py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-2xl text-xl sm:text-lg font-bold transition-all flex items-center justify-center gap-3 group shadow-2xl shadow-blue-500/30 touch-manipulation"
                 >
-                  Calculate Your Time
+                  Calculate My Lost Time
                   <ArrowRight className="w-6 h-6 sm:w-5 sm:h-5 group-hover:translate-x-2 transition-transform" />
                 </motion.button>
 
                 {/* Secondary CTA */}
                 <motion.button
-                  onClick={() => router.push('/blog')}
+                  onClick={() => router.push('/academy/courses')}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className="w-full sm:w-auto px-8 sm:px-10 py-5 sm:py-4 bg-transparent hover:bg-gray-900/50 border-2 border-gray-700 hover:border-gray-600 rounded-2xl text-xl sm:text-lg font-semibold transition-all touch-manipulation"
                 >
-                  Learn More
+                  Start Free Course
                 </motion.button>
               </motion.div>
               

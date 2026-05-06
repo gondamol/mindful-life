@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { getActionPlanEmail } from '@/lib/emailTemplates';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+// Lazy Supabase client so missing env vars don't crash builds.
+let cachedSupabase: SupabaseClient | null = null;
+function getSupabase(): SupabaseClient | null {
+  if (cachedSupabase) return cachedSupabase;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  cachedSupabase = createClient(url, key);
+  return cachedSupabase;
+}
 
-const resend = process.env.RESEND_API_KEY 
+const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
@@ -23,6 +29,17 @@ export async function POST(req: NextRequest) {
         { error: 'Valid email is required' },
         { status: 400 }
       );
+    }
+
+    const supabase = getSupabase();
+    if (!supabase) {
+      // No DB configured. Acknowledge gracefully so the UI doesn't break.
+      return NextResponse.json({
+        message: 'Thanks! Email persistence is not configured on this deployment. Your address has not been saved.',
+        success: true,
+        emailSent: false,
+        persisted: false,
+      });
     }
 
     // Check if email already exists
@@ -138,6 +155,15 @@ export async function DELETE(req: NextRequest) {
     }
 
     // TODO: Verify token if using email-based unsubscribe links
+
+    const supabase = getSupabase();
+    if (!supabase) {
+      return NextResponse.json({
+        message: 'No email database configured on this deployment.',
+        success: true,
+        persisted: false,
+      });
+    }
 
     const { error } = await supabase
       .from('email_subscriptions')
