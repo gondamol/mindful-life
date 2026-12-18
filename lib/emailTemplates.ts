@@ -8,9 +8,33 @@ interface ActionPlanEmailData {
   actualFreeTimeMonths: number;
 }
 
+/** Escape a value for safe interpolation into HTML text or attribute context. */
+export function escapeHtml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Coerce to a finite number (rounded to 1 dp) so only digits reach the template. */
+function num(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0;
+}
+
 export function getActionPlanEmail(data: ActionPlanEmailData) {
-  const { name, age, screenTimeMonths, screenTimePercentage, actualFreeTimeMonths } = data;
+  // Every interpolated value is user-supplied: force numbers to numbers and
+  // HTML-escape the name. Control characters are stripped from the name so it
+  // cannot break the plain-text part either.
+  const name = data.name ? String(data.name).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 100) : '';
+  const age = num(data.age);
+  const screenTimeMonths = num(data.screenTimeMonths);
+  const screenTimePercentage = num(data.screenTimePercentage);
+  const actualFreeTimeMonths = num(data.actualFreeTimeMonths);
   const greeting = name ? `Hi ${name}` : 'Hi there';
+  const greetingHtml = escapeHtml(greeting);
 
   return {
     subject: `Your Digital Wellness Action Plan - ${screenTimePercentage}% of Your Free Time`,
@@ -38,7 +62,7 @@ export function getActionPlanEmail(data: ActionPlanEmailData) {
     <!-- Greeting -->
     <div style="background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%); padding: 32px; border-radius: 12px; margin-bottom: 32px;">
       <h2 style="font-size: 24px; margin: 0 0 16px 0; color: #ffffff;">
-        ${greeting}! 👋
+        ${greetingHtml}! 👋
       </h2>
       <p style="font-size: 16px; line-height: 1.6; margin: 0; color: #e5e7eb;">
         Thanks for using our screen time calculator. Based on your inputs, here's what we discovered about your digital life:
