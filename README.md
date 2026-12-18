@@ -174,7 +174,6 @@ app/
     ai/lesson-helper/                            # POST → summarize/quiz/reflect
     ai/ebook-outline/                            # POST → ebook outline
     subscribe/                                   # legacy: Resend + Supabase
-    send-email/                                  # legacy: raw Resend fetch
     auth/[...nextauth]/                          # NextAuth handler
 lib/
   ai/                                            # AI provider abstraction

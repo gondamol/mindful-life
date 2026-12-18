@@ -49,11 +49,11 @@ Two distinct Supabase clients exist:
 
 ### Email
 
-Two parallel email paths exist, and they're not consistent — be deliberate when picking one:
-- `app/api/send-email/route.ts` — calls the Resend REST API directly with `fetch`, reads `RESEND_API_KEY` and `FROM_EMAIL`, embeds inline HTML in the route handler. Used by the action-plan flow.
-- `app/api/subscribe/route.ts` — uses the official `resend` SDK, reads `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, pulls templates from `lib/emailTemplates.ts`, and *also* upserts into `email_subscriptions`. Sends the action-plan email only when `subscriptionType === 'action_plan'`.
+`app/api/subscribe/route.ts` is the only email-sending endpoint. It uses the official `resend` SDK, reads `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, pulls templates from `lib/emailTemplates.ts`, and upserts into `email_subscriptions`. It sends the fixed action-plan email only when `subscriptionType === 'action_plan'`, only to a newly inserted address, and within per-IP / per-recipient / global rate limits. All user values must be HTML-escaped (`escapeHtml` in `lib/emailTemplates.ts`). The old `/api/send-email` route was removed (unused open email relay with unescaped HTML) — don't reintroduce an endpoint that emails caller-chosen addresses.
 
-Both endpoints degrade gracefully when `RESEND_API_KEY` is missing — they log and return success rather than failing. Don't "fix" that without checking why; the product is designed to ship without email configured.
+Unsubscribe (`DELETE /api/subscribe`) requires an HMAC token from `lib/unsubscribeToken.ts` (`UNSUBSCRIBE_SECRET`); without the secret it fails closed.
+
+The endpoint degrades gracefully when `RESEND_API_KEY` or Supabase is missing — it returns success without sending. The product is designed to ship without email configured.
 
 ### Client-side state
 
